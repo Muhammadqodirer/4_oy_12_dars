@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru" class="h-full">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>To do list app — Tailwind, тот же дизайн</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen bg-[#FAFAFA] text-[18px] tracking-[-0.25px] text-[#494C6B] antialiased transition-colors dark:bg-[#171823] dark:text-[#C8CBE7]" style="font-family:'Josefin Sans', Arial, sans-serif;">
+  <div class="relative h-[300px] bg-cover bg-center bg-no-repeat transition-[background-image] duration-300 bg-[url('./img/light-bg.jpg')] dark:bg-[url('./img/dark-bg.jpg')]">
+    <header class="pb-10 pt-[70px]">
+      <div class="mx-auto flex w-full max-w-[561px] items-center justify-between px-5">
+        <a href="#" class="transition-opacity hover:opacity-80 active:opacity-60">
+          <img src="./img/logo.svg" alt="To do app logo" width="167" height="40" />
+        </a>
+        <button id="themeBtn" class="transition-transform hover:opacity-80 active:scale-90 focus:outline-none" aria-label="Toggle theme">
+          <img id="themeIcon" src="./img/moon.svg" alt="Dark, light theme toggler" data-moon="/img/moon.svg" data-shine="/img/shine.svg" />
+        </button>
+      </div>
+    </header>
+    <div class="mx-auto w-full max-w-[561px] px-5">
+      <form id="formNew">
+        <input id="inputTitle" type="text" placeholder="Create a new todo…" autocomplete="off" maxlength="100" minlength="4" required autofocus
+          class="w-full rounded-[5px] bg-white bg-[left_24px_center] bg-no-repeat py-5 pl-[72px] pr-6 text-[#393A4B] caret-[#3A7CFD] shadow-[0px_35px_50px_-15px_rgba(194,195,214,0.5)] placeholder:text-[#9495A5] transition-colors outline-none focus:outline-none dark:bg-[#25273D] dark:text-[#C8CBE7] dark:shadow-[0px_35px_50px_-15px_rgba(0,0,0,0.5)] placeholder-shown:bg-[url('./img/light-unchecked.svg')] dark:placeholder-shown:bg-[url('./img/dark-unchecked.svg')]" />
+      </form>
+    </div>
+  </div>
+  <section class="mx-auto w-full max-w-[561px] px-5">
+    <div class="-translate-y-[54px] overflow-hidden rounded-[5px] shadow-[0px_35px_50px_-15px_rgba(194,195,214,0.5)] dark:shadow-[0px_35px_50px_-15px_rgba(0,0,0,0.5)]">
+      <h2 class="sr-only">Tasks</h2>
+      <ul id="list" class="max-h-[431px] overflow-y-auto bg-white dark:bg-[#25273D]"></ul>
+    </div>
+  </section>
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[rgba(23,24,35,0.4)]">
+    <div class="relative w-[min(92vw,560px)] rounded-[1rem] bg-white p-6 shadow-2xl ring-1 ring-black/5 dark:bg-[#25273D] dark:ring-white/10">
+      <button id="modalClose" class="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center bg-[url('./img/light-x.svg')] bg-center bg-no-repeat text-[#494C6B] transition-transform active:scale-90 focus:outline-none dark:bg-[url('./img/dark-x.svg')]" aria-label="Close"></button>
+      <div class="flex flex-col text-[#494C6B] dark:text-[#C8CBE7]">
+        <h3 class="mb-6 text-[27px] font-bold">Task details</h3>
+        <dl class="text-[20px]">
+          <div class="mb-2 flex items-center"><dt class="mr-3 whitespace-nowrap font-bold">Title:</dt><dd id="mdTitle" class="truncate"></dd></div>
+          <div class="mb-2 flex items-center"><dt class="mr-3 whitespace-nowrap font-bold">Description:</dt><dd id="mdDesc" class="truncate"></dd></div>
+          <div class="mb-2 flex items-center"><dt class="mr-3 whitespace-nowrap font-bold">Created date:</dt><dd id="mdCreated" class="truncate"></dd></div>
+          <div class="mb-2 flex items-center"><dt class="mr-3 whitespace-nowrap font-bold">Status:</dt><dd id="mdStatus" class="truncate"></dd></div>
+          <div class="flex items-center"><dt class="mr-3 whitespace-nowrap font-bold">Task ID:</dt><dd id="mdId" class="truncate"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <template id="tplItem">
+    <li>
+      <div class="flex items-center border-b border-[#E3E4F1] bg-white px-6 py-5 transition-colors dark:border-[#393A4B] dark:bg-[#25273D]">
+        <input type="checkbox" class="peer sr-only task-toggle" />
+        <label tabindex="-1" class="mr-6 inline-block h-6 w-6 cursor-pointer bg-[url('./img/light-unchecked.svg')] bg-center bg-no-repeat transition-all hover:bg-[url('./img/unchecked-hover.svg')] peer-checked:bg-[url('./img/checked.svg')] focus:outline-none dark:bg-[url('./img/dark-unchecked.svg')] dark:hover:bg-[url('./img/unchecked-hover.svg')]" aria-label="Toggle status"></label>
+        <h3 class="task-title min-w-0 flex-1 cursor-pointer truncate pr-3 text-[#494C6B] transition hover:underline peer-checked:text-[#D1D2DA] peer-checked:line-through dark:text-[#C8CBE7] dark:peer-checked:text-[#4D5067]"></h3>
+        <button class="btn-remove ml-auto inline-flex h-[18px] w-[18px] items-center justify-center bg-[url('./img/light-x.svg')] bg-center bg-no-repeat transition-transform hover:opacity-80 active:scale-90 focus:outline-none dark:bg-[url('./img/dark-x.svg')]" aria-label="Remove"></button>
+      </div>
+    </li>
+  </template>
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const play = el => { try { el && (el.currentTime = 0); el && el.play && el.play(); } catch(_){} };
+    const uid = () => (crypto?.randomUUID ? crypto.randomUUID() : (Date.now().toString(36)+Math.random().toString(36).slice(2,8)));
+    function nowHuman(){
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const n = new Date();
+      const time = n.toLocaleTimeString().toLowerCase();
+      const day = n.getDate();
+      const dow = days[n.getDay()];
+      const mon = months[n.getMonth()];
+      return `${n.getFullYear()} year ${day} ${mon} ${dow}, ${time}`;
+    }
+    const html = document.documentElement;
+    const themeBtn = $('#themeBtn');
+    const themeIcon = $('#themeIcon');
+    const formNew = $('#formNew');
+    const inputTitle = $('#inputTitle');
+    const list = $('#list');
+    const tplItem = $('#tplItem');
+    const modal = $('#modal');
+    const modalClose = $('#modalClose');
+    const mdTitle = $('#mdTitle');
+    const mdDesc = $('#mdDesc');
+    const mdCreated = $('#mdCreated');
+    const mdStatus = $('#mdStatus');
+    const mdId = $('#mdId');
+    const sndRemove = $('#sndRemove');
+    const sndTheme = $('#sndTheme');
+    const sndSelect = $('#sndSelect');
+    const sndCheck = $('#sndCheck');
+    const sndAdd = $('#sndAdd');
+    const KEY_TASKS = 'tasks';
+    const KEY_MODE  = 'mode';
+    const ACTIVE    = 'active';
+    const DONE      = 'completed';
+    let tasks = [];
+    function load() { try { tasks = JSON.parse(localStorage.getItem(KEY_TASKS)) || []; } catch(_) { tasks = []; } }
+    function save() { localStorage.setItem(KEY_TASKS, JSON.stringify(tasks)); }
+    function addTask(title) { const t = { id: uid(), title: title.trim(), createdDate: nowHuman(), get description(){ return `This task created at ${this.createdDate}` }, status: ACTIVE }; tasks.unshift(t); save(); play(sndAdd); return t; }
+    function toggleTask(id) { const t = tasks.find(x=>x.id===id); if (!t) return; t.status = (t.status===DONE?ACTIVE:DONE); save(); play(sndCheck); }
+    function removeTask(id) { const n = tasks.length; tasks = tasks.filter(x=>x.id!==id); if (tasks.length!==n) { save(); play(sndRemove);} }
+    function clearCompleted() { tasks = tasks.filter(x=>x.status!==DONE); save(); }
+    function applyTheme(mode){ if (mode==='dark'){ html.classList.add('dark'); themeIcon.src = location.origin + themeIcon.dataset.shine; } else { html.classList.remove('dark'); themeIcon.src = location.origin + themeIcon.dataset.moon; } }
+    function toggleTheme(){ const next = html.classList.contains('dark') ? 'light' : 'dark'; localStorage.setItem(KEY_MODE,next); applyTheme(next); play(sndTheme); }
+    function openModal(task){ mdTitle.textContent = task.title; mdDesc.textContent = task.description; mdCreated.textContent = task.createdDate; mdStatus.textContent = task.status; mdId.textContent = task.id; modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    function closeModal(){ modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    function render(){ list.innerHTML=''; const frag = document.createDocumentFragment(); tasks.forEach((t, idx)=>{ const node = tplItem.content.cloneNode(true); const root = node.querySelector('li'); const checkbox = node.querySelector('.task-toggle'); const label = node.querySelector('label'); const title = node.querySelector('.task-title'); const btnRemove = node.querySelector('.btn-remove'); checkbox.id = t.id; label.setAttribute('for', t.id); title.textContent = t.title; title.title = t.title; checkbox.checked = (t.status===DONE); label.addEventListener('click', (e)=>{ e.preventDefault(); toggleTask(t.id); play(sndSelect); render();}); title.addEventListener('click', ()=> openModal(t)); btnRemove.addEventListener('click', ()=>{ removeTask(t.id); render(); }); frag.appendChild(node); }); list.appendChild(frag); save(); }
+    themeBtn.addEventListener('click', toggleTheme);
+    formNew.addEventListener('submit', (e)=>{ e.preventDefault(); const v = inputTitle.value.trim(); if (!v) return; addTask(v); inputTitle.value=''; render(); });
+    modal.addEventListener('click', (e)=>{ if (e.target===modal) closeModal(); });
+    modalClose.addEventListener('click', closeModal);
+    (function init(){ const savedMode = localStorage.getItem(KEY_MODE) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); applyTheme(savedMode); load(); render(); })();
+    (function tests(){ const before = tasks.length; const t1 = addTask('Test __tmp_1'); console.assert(t1 && t1.id && t1.title==='Test __tmp_1', 'addTask failed'); toggleTask(t1.id); console.assert(tasks.find(x=>x.id===t1.id).status===DONE, 'toggle -> completed failed'); toggleTask(t1.id); console.assert(tasks.find(x=>x.id===t1.id).status===ACTIVE, 'toggle -> active failed'); const t2 = addTask('Test __tmp_2'); toggleTask(t2.id); const t3 = addTask('Test __tmp_3'); clearCompleted(); console.assert(!tasks.some(x=>x.status===DONE), 'clearCompleted failed'); removeTask(t1.id); removeTask(t2.id); removeTask(t3.id); console.assert(tasks.length===before, 'cleanup failed'); render(); })();
+  </script>
+</body>
+</html>
